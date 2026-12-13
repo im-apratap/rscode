@@ -300,6 +300,7 @@ mod workspace_editing;
 mod workspace_trust_editor;
 mod workspace_trust_view;
 mod workspace_watcher;
+pub(crate) mod zoom;
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -1085,6 +1086,7 @@ impl Workbench {
         workbench.register_inspect_tokens_commands();
         workbench.register_word_wrap_commands();
         workbench.register_editor_commands();
+        workbench.register_zoom_commands();
         workbench.register_find_commands();
         workbench.register_sticky_scroll_commands();
         workbench.register_context_commands();

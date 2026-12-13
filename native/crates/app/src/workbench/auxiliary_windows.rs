@@ -654,7 +654,7 @@ impl Workbench {
                             forward(handle, PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position, modifiers: event.modifiers, click_count: 1 }), cx);
                         }
                         None => {
-                            let screen = window.bounds().origin + event.position;
+                            let screen = screen_position(window, event.position);
                             if let Ok(Some(dragged)) = dragged {
                                 cx.stop_propagation();
                                 let _ = released.update(cx, |workbench, cx| workbench.drop_tab_outside_windows(&dragged, screen, event.modifiers, window, cx));
@@ -694,14 +694,19 @@ fn outside(window: &Window, position: Point<Pixels>) -> bool {
     !Bounds::new(Point::default(), window.viewport_size()).contains(&position)
 }
 
+/// A position in `window`'s layout viewport as the app's screen coordinates: `Window::bounds` is not zoomed.
+fn screen_position(window: &Window, position: Point<Pixels>) -> Point<Pixels> {
+    window.bounds().origin + position.map(|pixels| pixels * window.zoom_factor())
+}
+
 /// The app's frontmost other window under `position` of `window`, with the position in it.
 fn window_under(window: &Window, position: Point<Pixels>, cx: &mut App) -> Option<(AnyWindowHandle, Point<Pixels>)> {
-    let screen = window.bounds().origin + position;
+    let screen = screen_position(window, position);
     let own = window.window_handle();
     let stack = cx.window_stack().unwrap_or_else(|| cx.windows());
     stack.into_iter().filter(|handle| *handle != own).find_map(|handle| {
-        let bounds = handle.update(cx, |_, window, _| window.bounds()).ok()?;
-        bounds.contains(&screen).then(|| (handle, screen - bounds.origin))
+        let (bounds, zoom) = handle.update(cx, |_, window, _| (window.bounds(), window.zoom_factor())).ok()?;
+        bounds.contains(&screen).then(|| (handle, (screen - bounds.origin).map(|pixels| pixels / zoom)))
     })
 }
 
