@@ -155,7 +155,7 @@ impl Workbench {
     fn window_state(&self, window: &Window, cx: &App) -> WindowState {
         // windowImpl.ts `toWindowState`: only a zoom the window chose itself, not `window.zoomLevel`, is stored.
         let zoom_level = super::zoom::level(window);
-        let custom_zoom_level = (zoom_level != self.configured_zoom_level()).then_some(zoom_level);
+        let custom_zoom_level = ((zoom_level - self.configured_zoom_level()).abs() > 1e-3).then_some(zoom_level);
         WindowState::of(self.workspace(), self.lifecycle.backups.home.clone(), custom_zoom_level, Some(windows_state::ui_state(window, cx)))
     }
 

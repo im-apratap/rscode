@@ -2316,7 +2316,9 @@ impl Workbench {
         left.extend(self.status_bar_message().and_then(|message| self.status_bar_entry("status.message", "Status Message", None, false, message, cx)));
         left.extend(self.window_progress_entry(cx.background_executor().now()).and_then(|entry| self.status_bar_extension_entry(&entry, foreground, cx)));
         left.extend(self.terminal_recording_status_entry().and_then(|entry| self.status_bar_extension_entry(&entry, foreground, cx)));
-        let mut right = self.extension_status_items(false, |priority| priority > EDITOR_STATUS_PRIORITY, foreground, cx);
+        // window.ts `ZoomStatusEntry`: priority 102, ahead of the editor entries.
+        let mut right: Vec<(bool, gpui::AnyElement)> = self.zoom_status_item(window, foreground).and_then(|item| self.status_bar_entry("status.windowZoom", "Window Zoom", None, false, item, cx)).into_iter().collect();
+        right.extend(self.extension_status_items(false, |priority| priority > EDITOR_STATUS_PRIORITY, foreground, cx));
         right.extend(self.editor_status_items(foreground, window, cx));
         right.extend(self.extension_status_items(false, |priority| priority <= EDITOR_STATUS_PRIORITY, foreground, cx));
         right.extend(self.notifications_status_item(false, foreground, cx).and_then(|item| self.status_bar_entry("status.notifications", "Notifications", None, false, item, cx)));
